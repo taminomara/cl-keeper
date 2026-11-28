@@ -16,7 +16,7 @@ from mdformat.renderer import MDRenderer
 
 from cl_keeper.config import Config, VersionFormat
 from cl_keeper.context import Context, IssueCode
-from cl_keeper.fix import format_section_heading_text
+from cl_keeper.fix import format_section_heading_text, item_text_parts
 from cl_keeper.model import (
     Changelog,
     ReleaseSection,
@@ -431,8 +431,7 @@ def detect_items_metadata(nodes: list[SyntaxTreeNode], ctx: Context):
 
 
 def detect_item_metadata(node: SyntaxTreeNode, ctx: Context):
-    text = _node_to_text(node)
-    assert text is not None
+    text = "".join(part for _, part in item_text_parts(node)).strip()
     for regex, category in ctx.config.item_categories_map.items():
         if category not in ctx.config.item_categories:
             # This category was removed from config, there's still a mapping for it

@@ -148,18 +148,37 @@ def fix_item_heading(item: SyntaxTreeNode, ctx: Context):
         return
 
     # Now we need to remove all text up until end of match, and replace it with prefix.
-    current_index = 0
+    to_clear: list[Token] = []
     end_index = match.end()
-    for node in item.walk():
-        if not node.token or node.type != "text":
-            continue
-        content = node.content
-        if current_index + len(content) < end_index:
-            node.token.content = ""
-            current_index += len(content)
+    for node, node_text in item_text_parts(item):
+        if node.type != "text" or not node.token:
+            # Can't fix this: prefix overlaps with a code span.
+            return
+        if len(node_text) < end_index:
+            to_clear.append(node.token)
+            end_index -= len(node_text)
         else:
-            node.token.content = prefix + content[end_index - current_index :]
             break
+    else:
+        return
+    for token in to_clear:
+        token.content = ""
+    node.token.content = prefix + node_text[end_index:]
+
+
+def item_text_parts(item: SyntaxTreeNode) -> list[tuple[SyntaxTreeNode, str]]:
+    """
+    Inline nodes that make up text of a list item, and their text.
+
+    """
+
+    parts: list[tuple[SyntaxTreeNode, str]] = []
+    for node in item.walk(include_self=False):
+        if node.type == "text":
+            parts.append((node, node.content))
+        elif node.type == "code_inline":
+            parts.append((node, node.markup + node.content + node.markup))
+    return parts
 
 
 def format_heading(text: str, level: int = 1):

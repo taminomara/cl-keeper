@@ -633,7 +633,9 @@ def _make_change_item_regex(regexp):
     spaces = r"\s*+"
     obrace = r"[\[({]"
     cbrace = r"[\])}]"
-    return rf"(?i)^{spaces}{obrace}?{spaces}({regexp}){spaces}({cbrace}|\b){spaces}"
+    # Unlike `\b`, `(?!(?<=\w)\w)` also matches after non-word titles like emojis.
+    not_mid_word = r"(?!(?<=\w)\w)"
+    return rf"(?i)^{spaces}{obrace}?{spaces}({regexp}){not_mid_word}{spaces}{cbrace}?{spaces}"
 
 
 def _make_change_item_regex_require_braces(regexp):

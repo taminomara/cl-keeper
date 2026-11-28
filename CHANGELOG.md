@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Fixed `clk fix` inserting item category prefix after a code span, and emoji item
+  categories not being detected when followed by a code span or punctuation.
+
 ## [1.0.1] - 2026-05-12
 
 - Bumped dependencies.

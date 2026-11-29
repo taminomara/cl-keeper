@@ -831,7 +831,7 @@ def check_tag(
 
     tag_without_prefix = tag.removeprefix(_config.tag_prefix)
     parsed = _parse_version(tag_without_prefix, _config)
-    if not parsed:
+    if not parsed and _config.version_format is not VersionFormat.NONE:
         error = True
 
         if _config.version_format is VersionFormat.SEMVER_STRICT:

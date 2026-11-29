@@ -25,6 +25,7 @@
 - Fixed wrong order of values in the message about duplicate change categories.
 - Incorrect release links are now reported as `IncorrectReleaseLink` instead of
   `MissingReleaseLink`.
+- Fixed `clk check-tag` rejecting all tags when `version_format` is `none`.
 
 ## [1.0.1] - 2026-05-12
 

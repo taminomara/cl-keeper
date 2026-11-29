@@ -967,6 +967,7 @@ def test_find_ignored_release(project: Project):
             "v1.0.0b1",
             id="non_canonical",
         ),
+        pytest.param("version_format: none\n", "vwhatever", 0, "", id="none"),
     ],
 )
 def test_check_tag(project: Project, config, tag, expected_code, message):

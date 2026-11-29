@@ -167,10 +167,11 @@ def fix(
         yuio.io.success("No issues detected")
     elif not dry_run:
         yuio.io.success("Changelog successfully fixed")
-        if ctx.path is Input.STDIN:
-            print(result, end="")  # noqa: T201
-        else:
+        if ctx.path is not Input.STDIN:
             ctx.path.write_text(result, encoding="utf-8")
+
+    if ctx.path is Input.STDIN and not dry_run:
+        print(result, end="")  # noqa: T201
 
     if ctx.has_messages():
         yuio.io.heading("Unfixed issues")

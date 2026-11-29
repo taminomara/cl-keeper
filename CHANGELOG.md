@@ -7,6 +7,7 @@
 - Fixed `clk fix` removing code spans, emphasis, links and HTML from release headings.
   Headings with formatting around version or category names are now reported instead of
   being silently rewritten.
+- Fixed `clk fix` printing nothing when reading an already formatted changelog from stdin.
 
 ## [1.0.1] - 2026-05-12
 

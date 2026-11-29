@@ -289,6 +289,19 @@ def test_fix_dry_run_then_fix_then_idempotent(project: Project):
     assert "No issues detected" in result.stderr
 
 
+@pytest.mark.parametrize(
+    "changelog",
+    [
+        pytest.param(SORTED_CHANGELOG, id="clean"),
+        pytest.param(UNSORTED_CHANGELOG, id="unclean"),
+    ],
+)
+def test_fix_stdin_always_prints_result(project: Project, changelog):
+    result = project.run("-i", "-", "fix", input=_dedent(changelog))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == _dedent(SORTED_CHANGELOG)
+
+
 # --- config ------------------------------------------------------------------
 
 # Under semver, `1.0.0b1` is an invalid version, under python it's valid.

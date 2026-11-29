@@ -130,6 +130,13 @@ def project(tmp_path: pathlib.Path) -> Project:
     return project
 
 
+@pytest.fixture
+def no_repo(tmp_path: pathlib.Path) -> Project:
+    root = tmp_path / "no-repo"
+    root.mkdir()
+    return Project(root, _make_env(tmp_path))
+
+
 TODAY = datetime.date.today().isoformat()
 
 
@@ -288,6 +295,17 @@ severity:
     result = project.run("--strict", "-m", "check")
     assert result.stdout == ""
     assert result.returncode == 0
+
+
+def test_check_outside_git_repo(no_repo: Project):
+    no_repo.write(".cl-keeper.yaml", "add_release_link: false\n")
+    no_repo.write("CHANGELOG.md", "# Changelog\n\n## Unreleased\n")
+    result = no_repo.run("check")
+    assert result.returncode == 1
+    assert "Traceback" not in result.stderr
+    message = " ".join(result.stderr.split())
+    assert "not a git repository" in message
+    assert "check_repo_tags" in message
 
 
 # --- clk fix -----------------------------------------------------------------

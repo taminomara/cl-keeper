@@ -4,6 +4,7 @@ import logging
 import pathlib
 
 import giturlparse
+import yuio.app
 import yuio.git
 
 from cl_keeper.config import (
@@ -58,9 +59,22 @@ def detect_origin(root: pathlib.Path) -> LinkTemplates | None:
 
 
 def get_repo_versions(root: pathlib.Path, ctx: Context) -> dict[str, RepoVersion]:
-    repo = yuio.git.Repo(root)
+    try:
+        commits = yuio.git.Repo(root).log("--tags", "--no-walk")
+    except yuio.git.NotARepositoryError:
+        raise yuio.app.AppError(
+            "<c path>%s</c> is not a git repository. Set `check_repo_tags` "
+            "to `false` to disable checks that need git tags",
+            root,
+        ) from None
+    except yuio.git.GitError as e:
+        raise yuio.app.AppError(
+            "Can't read git tags: %s. Set `check_repo_tags` "
+            "to `false` to disable checks that need git tags",
+            e,
+        ) from None
     repo_versions: dict[str, RepoVersion] = {}
-    for commit in repo.log("--tags", "--no-walk"):
+    for commit in commits:
         for tag in commit.tags:
             if tag.startswith(ctx.config.tag_prefix):
                 version = tag[len(ctx.config.tag_prefix) :]

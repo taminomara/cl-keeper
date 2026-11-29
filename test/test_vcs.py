@@ -4,6 +4,7 @@ import os
 import subprocess
 
 import pytest
+import yuio.app
 import yuio.exec
 
 from cl_keeper.config import Config, IssueCode, LinkTemplates, ReleaseLinkPreset
@@ -115,3 +116,17 @@ def test_get_repo_versions(tmp_path):
     }
     assert versions["1.x"].parsed_version is None
     assert [code for _, _, _, code, _, _ in ctx._messages] == [IssueCode.INVALID_TAG]  # type: ignore
+
+
+def test_get_repo_versions_not_a_repo(tmp_path):
+    ctx = Context(
+        tmp_path,
+        tmp_path,
+        "",
+        Config().process_config(),
+        False,
+        LinkTemplates("", "", "", {}),
+        False,
+    )
+    with pytest.raises(yuio.app.AppError, match="not a git repository"):
+        get_repo_versions(tmp_path, ctx)

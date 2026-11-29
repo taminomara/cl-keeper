@@ -1177,7 +1177,9 @@ def _find_latest_version(
     if repo_versions is not None:
         for data in repo_versions.values():
             if data.parsed_version is None:
-                _report_latest_version_fail("release", data.version, None, config)
+                if config.version_format is VersionFormat.NONE:
+                    _report_latest_version_fail("release", data.version, None, config)
+                continue
             logger.debug("checking tag %r", data.canonized_version)
             if max_version is None or data.parsed_version > max_version:
                 max_version = data.parsed_version

@@ -542,6 +542,7 @@ def test_bump_without_unreleased_section(project: Project):
             "1.2.4",
             id="four_part",
         ),
+        pytest.param("", "1.0.0", ["v1.0.0", "v1"], ["patch"], "1.0.1", id="floating"),
     ],
 )
 def test_bump_from_unusual_latest_version(

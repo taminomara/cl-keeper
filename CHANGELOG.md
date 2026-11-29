@@ -14,6 +14,8 @@
 - Fixed `clk bump` crashing on tags with less than three version components (like `v2.0`).
 - Fixed `clk bump post` crashing instead of refusing to create a post-release for a
   pre-release.
+- `clk bump` now ignores tags that don't follow the version format, such as floating `v1`
+  tags.
 
 ## [1.0.1] - 2026-05-12
 

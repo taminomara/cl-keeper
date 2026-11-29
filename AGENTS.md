@@ -2,8 +2,8 @@
 
 Changelog Keeper (`clk`) checks and rewrites changelog files in the
 [keep-a-changelog](https://keepachangelog.com/) format. It ships as a PyPI
-package, as Nuitka binaries, as a GitHub Action (`action.yaml`) and as
-pre-commit hooks (`.pre-commit-hooks.yaml`).
+package, as a GitHub Action (`action.yaml`) and as pre-commit hooks
+(`.pre-commit-hooks.yaml`).
 
 The code is in `cl_keeper/`: `parse.py` turns the markdown tree into sections,
 `check.py` reports issues, `fix.py` rewrites the tree, `render.py` renders it
@@ -49,7 +49,7 @@ uv run poe doc           # build documentation
 ## Releases
 
 Releases are made by pushing a `v*` tag, `.github/workflows/release.yaml`
-builds and publishes the package and binaries. The version comes from the git
+builds and publishes the package. The version comes from the git
 tag through `setuptools_scm`, and `cl_keeper.__version__` reads it from the
 installed package metadata.
 

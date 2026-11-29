@@ -38,14 +38,6 @@ See :ref:`pre-commit-usage` for details.
 .. _Pre-commit: https://pre-commit.com/
 
 
-Pre-compiled binaries
----------------------
-
-You can download pre-compiled binaries from the releases_ page.
-
-.. _releases: https://github.com/taminomara/cl-keeper/releases
-
-
 Setting up autocompletion
 -------------------------
 

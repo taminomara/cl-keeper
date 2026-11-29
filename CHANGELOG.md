@@ -32,6 +32,7 @@
 - Fixed shell injection through GitHub Action inputs. Config and changelog paths with
   spaces now work.
 - Fixed `clk bump` removing comments and anchors from the unreleased heading.
+- Stopped publishing pre-compiled binaries with releases.
 
 ## [1.0.1] - 2026-05-12
 

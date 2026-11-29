@@ -41,11 +41,6 @@
       "enabled": false
     },
     {
-      "description": "Runner images are chosen by hand: release binaries are built on an old Ubuntu for glibc compatibility.",
-      "matchDatasources": ["github-runners"],
-      "enabled": false
-    },
-    {
       "description": "yuio is the CLI framework, and its range lets users get compatible releases; widen it instead of pinning.",
       "matchManagers": ["pep621"],
       "matchPackageNames": ["yuio"],

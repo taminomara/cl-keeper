@@ -91,8 +91,7 @@ def build_parser() -> MarkdownIt:
     parser.options["parser_extension"] = []
     parser.options["mdformat"] = {}
 
-    # Note: entrypoint discovery system doesn't work in standalone nuitka builds.
-    # We load all plugins manually.
+    # Only these plugins are used, regardless of what else is installed.
     plugins = [
         ("footnote", mdformat_footnote),
         ("gfm_alerts", mdformat_gfm_alerts),

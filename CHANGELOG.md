@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
 - Fixed `clk fix` inserting item category prefix after a code span, and emoji item
   categories not being detected when followed by a code span or punctuation.
 - Fixed `clk fix` removing or moving content of release and change category headings.
@@ -51,4 +53,5 @@ Initial beta release 🎉
 [0.0.1]: https://github.com/taminomara/cl-keeper/releases/tag/v0.0.1
 [1.0.0]: https://github.com/taminomara/cl-keeper/compare/v0.0.1...v1.0.0
 [1.0.1]: https://github.com/taminomara/cl-keeper/compare/v1.0.0...v1.0.1
-[unreleased]: https://github.com/taminomara/cl-keeper/compare/v1.0.1...HEAD
+[1.1.0]: https://github.com/taminomara/cl-keeper/compare/v1.0.1...v1.1.0
+[unreleased]: https://github.com/taminomara/cl-keeper/compare/v1.1.0...HEAD

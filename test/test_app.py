@@ -526,6 +526,22 @@ def test_bump_without_unreleased_section(project: Project):
     [
         pytest.param("", "1.0.0-rc", [], ["--rc"], "1.0.0-rc1", id="semver_rc_rc"),
         pytest.param("", "1.0.0-rc", [], ["patch"], "1.0.1", id="semver_rc_patch"),
+        pytest.param(
+            "version_format: python\n",
+            None,
+            ["v2.0"],
+            ["minor"],
+            "2.1.0",
+            id="two_part",
+        ),
+        pytest.param(
+            "version_format: python\n",
+            None,
+            ["v1.2.3.4"],
+            ["patch"],
+            "1.2.4",
+            id="four_part",
+        ),
     ],
 )
 def test_bump_from_unusual_latest_version(

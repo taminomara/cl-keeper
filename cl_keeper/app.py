@@ -1225,7 +1225,7 @@ def _bump_version(
     if isinstance(version, packaging.version.Version):
         epoch = version.epoch
         major, minor, patch = tuple(
-            version.release[i] if len(version.release) >= i else 0 for i in range(3)
+            version.release[i] if len(version.release) > i else 0 for i in range(3)
         )
         pre = version.pre
         post = version.post

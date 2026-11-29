@@ -11,6 +11,7 @@
 - Fixed `clk bump` placing new sections above the changelog title when there was no
   unreleased section.
 - Fixed `clk bump` crashing on pre-releases without a number (like `1.0.0-rc`).
+- Fixed `clk bump` crashing on tags with less than three version components (like `v2.0`).
 
 ## [1.0.1] - 2026-05-12
 

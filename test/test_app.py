@@ -399,6 +399,17 @@ def test_fix_stdin_always_prints_result(project: Project, changelog):
     assert result.stdout == _dedent(SORTED_CHANGELOG)
 
 
+def test_fix_byte_order_mark(project: Project):
+    (project.root / "CHANGELOG.md").write_bytes(
+        b"\xef\xbb\xbf" + _dedent(SORTED_CHANGELOG).encode()
+    )
+    result = project.run("-m", "check")
+    assert result.stdout == ""
+    result = project.run("fix")
+    assert result.returncode == 0, result.stderr
+    assert project.read().count("# Changelog") == 1
+
+
 # --- config ------------------------------------------------------------------
 
 # Under semver, `1.0.0b1` is an invalid version, under python it's valid.

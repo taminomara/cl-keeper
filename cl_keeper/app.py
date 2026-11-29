@@ -1035,13 +1035,13 @@ def _locate_changelog() -> pathlib.Path | Input:
 def _make_context() -> Context:
     changelog_location = _locate_changelog()
     if changelog_location is Input.STDIN:
-        src = sys.stdin.read()
+        src = sys.stdin.read().removeprefix("\ufeff")
         if _global_config.config_path is not None:
             root = _global_config.config_path.parent
         else:
             root = pathlib.Path.cwd()
     else:
-        src = changelog_location.read_text(encoding="utf-8")
+        src = changelog_location.read_text(encoding="utf-8-sig")
         root = changelog_location.parent
     return Context(
         changelog_location,

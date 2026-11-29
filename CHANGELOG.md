@@ -12,6 +12,8 @@
   unreleased section.
 - Fixed `clk bump` crashing on pre-releases without a number (like `1.0.0-rc`).
 - Fixed `clk bump` crashing on tags with less than three version components (like `v2.0`).
+- Fixed `clk bump post` crashing instead of refusing to create a post-release for a
+  pre-release.
 
 ## [1.0.1] - 2026-05-12
 

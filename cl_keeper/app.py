@@ -1252,7 +1252,7 @@ def _bump_version(
         case BumpMode.POST:
             if pre is not None:
                 raise yuio.app.AppError(
-                    "Creating a post-release for a pre-release is probably "
+                    "Creating a post-release for a pre-release `%s` is probably "
                     "a mistake. Please, specify version manually if you're sure "
                     "you want to do this",
                     version,

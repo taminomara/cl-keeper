@@ -596,6 +596,13 @@ def test_bump_from_unusual_latest_version(
             id="alpha_after_beta",
         ),
         pytest.param(
+            "version_format: python\n",
+            "## 1.0.0rc1 - 2025-01-01\n\n### Added\n\n- x\n",
+            ["post"],
+            "post-release for a pre-release",
+            id="post_after_pre",
+        ),
+        pytest.param(
             "",
             "## 1.0.0 - 2025-01-01\n\n### Added\n\n- x\n",
             ["post"],

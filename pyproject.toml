@@ -52,11 +52,11 @@ Changelog = "https://github.com/taminomara/cl-keeper/blob/main/CHANGELOG.md"
 [dependency-groups]
 dev = [
     "poethepoet==0.49.0",
-    "prek==0.5.9",
+    "prek==0.5.12",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "pytest-regressions==2.11.0",
-    "ruff==0.17.3",
+    "ruff==0.17.6",
     "sybil==10.1.0",
     "tox==4.67.15",
     "tox-uv==1.37.9",
@@ -64,7 +64,7 @@ dev = [
     { include-group = "type" },
 ]
 # tox's type-runtime env: ty with the runtime deps alone.
-type = ["ty==0.0.96"]
+type = ["ty==0.0.113"]
 # Also installed by Read the Docs.
 doc = [
     "furo==2025.12.19",

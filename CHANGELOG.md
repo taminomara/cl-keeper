@@ -23,6 +23,8 @@
 - `clk fix` now exits with code 3 when errors remain after fixing, same as `clk check`.
 - Fixed false warnings for list items that wrap onto the next line.
 - Fixed wrong order of values in the message about duplicate change categories.
+- Incorrect release links are now reported as `IncorrectReleaseLink` instead of
+  `MissingReleaseLink`.
 
 ## [1.0.1] - 2026-05-12
 

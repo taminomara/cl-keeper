@@ -301,7 +301,7 @@ def check_links(
             elif canonical_link and section.version_link != canonical_link:
                 if can_trust_order:
                     ctx.issue(
-                        IssueCode.MISSING_RELEASE_LINK,
+                        IssueCode.INCORRECT_RELEASE_LINK,
                         "Incorrect link for %s, should be <c path>%s</c>",
                         section.what(),
                         canonical_link,

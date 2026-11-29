@@ -709,6 +709,21 @@ DEFAULT_ITEM_CATEGORIES_CONFIG = Config(
         pytest.param(
             """
             # Changelog
+            ## [Unreleased]
+            ## [1.0.0] - 2025-01-01
+            ### Added
+            Content
+
+            [1.0.0]: https://example.com/
+            [Unreleased]: https://example.com/v1.0.0..HEAD
+            """,
+            Config(severity={IssueCode.INCORRECT_RELEASE_LINK: IssueSeverity.NONE}),
+            EXAMPLE_LINK_TEMPLATES,
+            id="wrong_links_disabled",
+        ),
+        pytest.param(
+            """
+            # Changelog
             ## 1.0.0
             - [added] feature
             """,

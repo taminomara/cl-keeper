@@ -8,6 +8,8 @@
   Headings with formatting around version or category names are now reported instead of
   being silently rewritten.
 - Fixed `clk fix` printing nothing when reading an already formatted changelog from stdin.
+- Fixed `clk bump` placing new sections above the changelog title when there was no
+  unreleased section.
 
 ## [1.0.1] - 2026-05-12
 

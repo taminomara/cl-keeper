@@ -489,6 +489,38 @@ def test_bump_auto(project: Project, unreleased, version):
     assert f"## {version} - {TODAY}" in project.read()
 
 
+def test_bump_without_unreleased_section(project: Project):
+    project.write(
+        "CHANGELOG.md",
+        """
+        # Changelog
+
+        ## 1.0.0 - 2025-01-01
+
+        ### Added
+
+        - Feature.
+        """,
+    )
+    result = project.run("bump", "patch")
+    assert result.returncode == 0, result.stderr
+    assert project.read() == _dedent(
+        f"""
+        # Changelog
+
+        ## Unreleased
+
+        ## 1.0.1 - {TODAY}
+
+        ## 1.0.0 - 2025-01-01
+
+        ### Added
+
+        - Feature.
+        """
+    )
+
+
 @pytest.mark.parametrize(
     ("config", "changelog", "args", "message"),
     [

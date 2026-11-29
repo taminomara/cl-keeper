@@ -329,7 +329,7 @@ def bump(
     for i, section, _ in _find_sections(FindMode.LATEST, changelog, ctx.config):
         found_latest = section.as_release()
         if insert_at_pos is None:
-            insert_at_pos = max(0, i - 1)
+            insert_at_pos = i
         break
     # If there are no releases, insert section at the end.
     if insert_at_pos is None:

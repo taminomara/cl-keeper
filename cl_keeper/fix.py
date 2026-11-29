@@ -152,7 +152,7 @@ def fix_item_heading(item: SyntaxTreeNode, ctx: Context):
     end_index = match.end()
     for node, node_text in item_text_parts(item):
         if node.type != "text" or not node.token:
-            # Can't fix this: prefix overlaps with a code span.
+            # Can't fix this: prefix overlaps with a code span or a line break.
             return
         if len(node_text) < end_index:
             to_clear.append(node.token)
@@ -178,6 +178,8 @@ def item_text_parts(item: SyntaxTreeNode) -> list[tuple[SyntaxTreeNode, str]]:
             parts.append((node, node.content))
         elif node.type == "code_inline":
             parts.append((node, node.markup + node.content + node.markup))
+        elif node.type in ("softbreak", "hardbreak"):
+            parts.append((node, " "))
     return parts
 
 

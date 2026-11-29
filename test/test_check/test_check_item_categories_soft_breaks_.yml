@@ -1,0 +1,7 @@
+- code: ChangeListItemFormat
+  mag: List item is not properly formatted, should start with `'[fixed] '`
+  pos:
+  - 4
+  - 6
+  scope: 1
+  severity: 3

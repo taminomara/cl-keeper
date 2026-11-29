@@ -696,6 +696,19 @@ DEFAULT_ITEM_CATEGORIES_CONFIG = Config(
         pytest.param(
             """
             # Changelog
+            ## Unreleased
+            - [fixed]
+              wrapped right after the prefix
+            - Fix
+              wrapped right after the category
+            """,
+            DEFAULT_ITEM_CATEGORIES_CONFIG,
+            None,
+            id="item_categories_soft_breaks",
+        ),
+        pytest.param(
+            """
+            # Changelog
             ## 1.0.0
             - [added] feature
             """,

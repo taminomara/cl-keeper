@@ -11,6 +11,7 @@ import mdformat_gfm_alerts
 import packaging.version
 import semver
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 from markdown_it.tree import SyntaxTreeNode
 from mdformat.renderer import MDRenderer
 
@@ -177,20 +178,21 @@ def create_section(
             subsections=subsections,
         )
 
-    link: str | None = None
-    label: str | None = None
-    for node in heading.walk():
-        if node.type == "link":
-            link = str(node.attrs.get("href", "")) or None
-            label = node.meta.get("label")
-            break
+    parts = _heading_parts(heading)
+    # Offsets in `heading_text` are shifted by the stripped leading whitespace.
+    raw_text = "".join(text for _, text in parts)
+    lead = len(raw_text) - len(raw_text.lstrip())
 
-    if re.search(ctx.config.unreleased_pattern, heading_text):
+    if unreleased_match := re.search(ctx.config.unreleased_pattern, heading_text):
+        link, label = _find_link(
+            parts, lead + unreleased_match.start(), lead + unreleased_match.end()
+        )
         section = UnreleasedSection(
             heading=heading,
             subsections=subsections,
             version_link=link,
             version_label=label,
+            heading_html=[token for token, _ in parts if token.type == "html_inline"],
         )
 
         canonical_heading = format_section_heading_text(section, ctx)
@@ -220,6 +222,9 @@ def create_section(
         return section
 
     version = version_match.group(0)
+    link, label = _find_link(
+        parts, lead + version_match.start(), lead + version_match.end()
+    )
 
     parsed_version = parse_version(version, ctx.config)
     if parsed_version is None and ctx.config.version_format is not VersionFormat.NONE:
@@ -310,10 +315,23 @@ def create_section(
         ):
             suffix = suffix[1:]
 
-    release_comment = (
-        suffix.removeprefix(ctx.config.release_comment_decorations[0])
-        .removesuffix(ctx.config.release_comment_decorations[1])
-        .strip()
+    # `suffix` is always a tail of `heading_text`.
+    comment_suffix = suffix.removeprefix(ctx.config.release_comment_decorations[0])
+    comment_text = comment_suffix.removesuffix(
+        ctx.config.release_comment_decorations[1]
+    )
+    release_comment = comment_text.strip()
+    comment_start = (
+        lead
+        + len(heading_text)
+        - len(comment_suffix)
+        + len(comment_text)
+        - len(comment_text.lstrip())
+    )
+    release_comment_tokens = (
+        _slice_inline(parts, comment_start, comment_start + len(release_comment))
+        if release_comment
+        else None
     )
 
     section = ReleaseSection(
@@ -327,6 +345,13 @@ def create_section(
         release_date=release_date,
         release_date_fmt=release_date_fmt,
         release_comment=release_comment,
+        release_comment_tokens=release_comment_tokens,
+        heading_html=[
+            token
+            for token, _ in parts
+            if token.type == "html_inline"
+            and not any(token is t for t in release_comment_tokens or [])
+        ],
     )
 
     if not ctx.config.add_release_date and section.release_date_fmt is not None:
@@ -450,11 +475,97 @@ def detect_item_metadata(node: SyntaxTreeNode, ctx: Context):
 def _node_to_text(heading: SyntaxTreeNode | None):
     if heading is None:
         return None
-    text = ""
-    for node in heading.walk(include_self=False):
-        if node.type == "text":
-            text += node.content
-    return text.strip()
+    return "".join(text for _, text in _heading_parts(heading)).strip()
+
+
+_MARKUP_TOKENS = {
+    "em_open",
+    "em_close",
+    "strong_open",
+    "strong_close",
+    "s_open",
+    "s_close",
+}
+
+
+def _heading_parts(heading: SyntaxTreeNode) -> list[tuple[Token, str]]:
+    # Formatting markup is a part of heading text, so that formatted headings
+    # are not considered canonical. Links and HTML are not.
+    parts: list[tuple[Token, str]] = []
+    for child in heading.children:
+        for token in (child.token.children if child.token else None) or []:
+            if token.type == "text":
+                parts.append((token, token.content))
+            elif token.type == "code_inline":
+                parts.append((token, token.markup + token.content + token.markup))
+            elif token.type in _MARKUP_TOKENS:
+                parts.append((token, token.markup))
+            else:
+                parts.append((token, ""))
+    return parts
+
+
+def _find_link(
+    parts: list[tuple[Token, str]], start: int, end: int
+) -> tuple[str | None, str | None]:
+    """
+    Find a link that contains text between `start` and `end`.
+
+    """
+
+    pos = 0
+    opened: list[tuple[Token, int]] = []
+    for token, text in parts:
+        if token.type == "link_open":
+            opened.append((token, pos))
+        elif token.type == "link_close" and opened:
+            link, link_start = opened.pop()
+            if link_start <= start and end <= pos:
+                return str(link.attrs.get("href", "")) or None, link.meta.get("label")
+        pos += len(text)
+    return None, None
+
+
+def _slice_inline(parts: list[tuple[Token, str]], start: int, end: int) -> list[Token]:
+    """
+    Get inline tokens that make up text between `start` and `end`.
+
+    """
+
+    tokens: list[Token] = []
+    pos = 0
+    for token, text in parts:
+        token_start, token_end = pos, pos + len(text)
+        pos = token_end
+        if not text:
+            if (
+                start < token_start < end
+                or (token_start == start and token.nesting >= 0)
+                or (token_start == end and token.nesting <= 0)
+            ):
+                tokens.append(token)
+        elif token_end <= start or token_start >= end:
+            continue
+        elif token.type == "text":
+            content = text[max(start - token_start, 0) : end - token_start]
+            tokens.append(Token("text", "", 0, content=content))
+        elif start <= token_start and token_end <= end:
+            tokens.append(token)
+
+    # Drop formatting that was opened or closed outside of the slice.
+    keep = [True] * len(tokens)
+    stack: list[int] = []
+    for i, token in enumerate(tokens):
+        if token.nesting == 1:
+            stack.append(i)
+        elif token.nesting == -1:
+            if stack and tokens[stack[-1]].tag == token.tag:
+                stack.pop()
+            else:
+                keep[i] = False
+    for i in stack:
+        keep[i] = False
+    return [token for token, k in zip(tokens, keep) if k]
 
 
 _STRICT_SEMVER_TEMPLATE = re.compile(

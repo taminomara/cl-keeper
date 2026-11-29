@@ -232,7 +232,7 @@ def format_section_heading(section: Section, ctx: Context) -> SyntaxTreeNode:
     release_date_pre, release_date_post = ctx.config.release_date_decorations
     release_comment_pre, release_comment_post = ctx.config.release_comment_decorations
 
-    inline: list[Token] = []
+    inline: list[Token] = list(section.heading_html)
 
     if unreleased := section.as_unreleased():
         if ctx.config.unreleased_decorations[0]:
@@ -295,14 +295,12 @@ def format_section_heading(section: Section, ctx: Context) -> SyntaxTreeNode:
                     )
                 )
         if release.release_comment:
-            inline.append(
-                Token(
-                    "text",
-                    "",
-                    0,
-                    content=f"{release_comment_pre}{release.release_comment}{release_comment_post}",
-                )
-            )
+            inline.append(Token("text", "", 0, content=release_comment_pre))
+            if release.release_comment_tokens is not None:
+                inline.extend(release.release_comment_tokens)
+            else:
+                inline.append(Token("text", "", 0, content=release.release_comment))
+            inline.append(Token("text", "", 0, content=release_comment_post))
 
         if ctx.config.release_decorations[1]:
             inline.append(

@@ -54,6 +54,9 @@ class Section:
     #: Section content.
     subsections: list[SubSection]
 
+    #: Inline HTML from the heading, such as anchors, kept when heading is rebuilt.
+    heading_html: list[Token] = dataclasses.field(default_factory=list)
+
     def what(self) -> yuio.string.Colorable:
         return "trivia section"
 
@@ -139,6 +142,9 @@ class ReleaseSection(Section):
 
     #: Heading text that was found after release version and date.
     release_comment: str | None
+
+    #: Inline tokens of the release comment, with their original formatting.
+    release_comment_tokens: list[Token] | None = None
 
     def what(self) -> yuio.string.Colorable:
         return yuio.string.Format("release `%s`", self.version)

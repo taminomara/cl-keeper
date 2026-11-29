@@ -4,6 +4,9 @@
 
 - Fixed `clk fix` inserting item category prefix after a code span, and emoji item
   categories not being detected when followed by a code span or punctuation.
+- Fixed `clk fix` removing code spans, emphasis, links and HTML from release headings.
+  Headings with formatting around version or category names are now reported instead of
+  being silently rewritten.
 
 ## [1.0.1] - 2026-05-12
 

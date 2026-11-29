@@ -35,6 +35,8 @@ DEFAULT_ITEM_CATEGORIES_CONFIG = Config(
 )
 
 
+NO_LINKS_CONFIG = Config(add_release_link=False)
+
 LINK_TEMPLATES = LinkTemplates(
     "https://example.com/{prev_tag}..{tag}",
     "https://example.com/{prev_tag}..HEAD",
@@ -173,6 +175,63 @@ def test_fix_item_categories(config, input, expected, expected_codes):
     result, codes = _fix(_changelog(config, input), config)
     assert result == _changelog(config, expected)
     assert codes == expected_codes
+
+
+def _release(heading: str) -> str:
+    return f"# Changelog\n\n## Unreleased\n\n{heading}\n\n### Added\n\n- x\n"
+
+
+@pytest.mark.parametrize(
+    ("input", "expected"),
+    [
+        pytest.param(
+            "## 1.0.0 - 2025-01-01 - drops `py37` **support**",
+            "## 1.0.0 - 2025-01-01 - drops `py37` **support**",
+            id="formatting_in_comment",
+        ),
+        pytest.param(
+            "## 1.0.0 - 2025-01-01 - see [blog post](https://example.com/post)",
+            "## 1.0.0 - 2025-01-01 - see [blog post](https://example.com/post)",
+            id="link_in_comment",
+        ),
+        pytest.param(
+            '## <a name="1.0.0"></a>1.0.0 - 2025-01-01',
+            '## <a name="1.0.0"></a>1.0.0 - 2025-01-01',
+            id="html_anchor",
+        ),
+        pytest.param(
+            "## 1.0.0 (2025-01-01) - drops `py37` **support**",
+            "## 1.0.0 - 2025-01-01 - drops `py37` **support**",
+            id="formatting_in_comment_kept_when_heading_is_fixed",
+        ),
+    ],
+)
+def test_fix_keeps_release_heading_content(input, expected):
+    result, codes = _fix(_release(input), NO_LINKS_CONFIG)
+    assert result == _release(expected)
+    assert codes == []
+
+
+def test_fix_keeps_link_in_comment_when_adding_version_link():
+    input = _release("## 1.0.0 - 2025-01-01 - see [notes](https://example.com/notes)")
+    result, codes = _fix(input, Config(), LINK_TEMPLATES)
+    assert result == _dedent(
+        """
+        # Changelog
+
+        ## [Unreleased]
+
+        ## [1.0.0] - 2025-01-01 - see [notes](https://example.com/notes)
+
+        ### Added
+
+        - x
+
+        [1.0.0]: https://example.com/v1.0.0
+        [unreleased]: https://example.com/v1.0.0..HEAD
+        """
+    )
+    assert codes == []
 
 
 def test_fix_normalizes_changelog():

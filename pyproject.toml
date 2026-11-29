@@ -57,9 +57,9 @@ dev = [
     "pytest-cov==7.1.0",
     "pytest-regressions==2.11.0",
     "ruff==0.17.3",
-    "sybil==10.1.0",
-    "tox==4.67.15",
-    "tox-uv==1.37.9",
+    "sybil==10.2.0",
+    "tox==4.67.17",
+    "tox-uv==1.37.10",
     { include-group = "doc" },
     { include-group = "type" },
 ]
@@ -70,7 +70,7 @@ doc = [
     "furo==2025.12.19",
     "sphinx-autobuild==2025.8.25",
     "sphinx_design==0.8.0",
-    "sybil==10.1.0",
+    "sybil==10.2.0",
 ]
 
 [build-system]

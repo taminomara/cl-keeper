@@ -34,7 +34,7 @@ _VERSION_RE = re.compile(
         (?:
             (?:\d+!)?
             \d+\.\d+\.\d+
-            (?:[+-._]?[0-9a-zA-Z-+.]*)?
+            (?:[-+._]?[0-9a-zA-Z-+.]*)?
         )
     """,
     re.VERBOSE | re.IGNORECASE,

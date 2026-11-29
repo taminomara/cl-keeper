@@ -1,0 +1,7 @@
+- code: ReleaseHeadingFormat
+  mag: Heading for release `1.2.0` isn't properly formatted, should be `1.2.0 - 2024-01-01`
+  pos:
+  - 2
+  - 3
+  scope: 1
+  severity: 3

@@ -709,6 +709,18 @@ DEFAULT_ITEM_CATEGORIES_CONFIG = Config(
         pytest.param(
             """
             # Changelog
+            ## Unreleased
+            ## 1.2.0, 2024-01-01
+            ### Added
+            - feature
+            """,
+            Config(add_release_link=False),
+            None,
+            id="version_followed_by_comma",
+        ),
+        pytest.param(
+            """
+            # Changelog
             ## [Unreleased]
             ## [1.0.0] - 2025-01-01
             ### Added

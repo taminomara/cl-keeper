@@ -1,3 +1,7 @@
 from __future__ import annotations
 
-from cl_keeper._version import *  # noqa: F403
+from importlib.metadata import version as _dist_version
+
+__all__ = ["__version__", "version"]
+
+__version__ = version = _dist_version("cl-keeper")

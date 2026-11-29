@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import enum
 import pathlib
+import sys
 import typing as _t
 
 import yuio.io
@@ -26,7 +27,7 @@ class IssueScope(enum.Enum):
 
 
 #: Position of an issue, a pair of 0-based line numbers, first and last line.
-IssuePosition: _t.TypeAlias = tuple[int, int]
+type IssuePosition = tuple[int, int]
 
 
 class Context:
@@ -129,7 +130,7 @@ class Context:
 
     def exit_if_has_errors(self):
         if self.has_errors():
-            exit(3)
+            sys.exit(3)
 
     def _print_machine_readable(self):
         path = self.path

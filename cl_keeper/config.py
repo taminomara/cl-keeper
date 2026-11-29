@@ -36,7 +36,7 @@ class IssueSeverity(enum.Enum):
     """
 
     __yuio_by_name__ = True
-    __yuio_to_dash_case__ = True
+    __yuio_to_dash_case__ = True  # noqa: PIE796, dunders are not enum members
 
     ERROR = 4
     """

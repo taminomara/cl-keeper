@@ -5,8 +5,8 @@ import re
 import typing as _t
 
 import mdformat.plugins
-import mdformat_footnote  # type: ignore
-import mdformat_gfm._mdformat_plugin  # type: ignore
+import mdformat_footnote
+import mdformat_gfm._mdformat_plugin
 import mdformat_gfm_alerts
 import packaging.version
 import semver
@@ -86,7 +86,7 @@ def parse(ctx: Context) -> Changelog:
 
 
 def build_parser() -> MarkdownIt:
-    parser = MarkdownIt(renderer_cls=MDRenderer)  # pyright: ignore[reportArgumentType]
+    parser = MarkdownIt(renderer_cls=MDRenderer)  # ty: ignore[invalid-argument-type]
     parser.options["store_labels"] = True
     parser.options["parser_extension"] = []
     parser.options["mdformat"] = {}
@@ -120,8 +120,8 @@ def build_changelog(root: SyntaxTreeNode, ctx: Context) -> list[Section]:
         if not heading:
             section.subsections.append(SubSection(content=content))
         else:
-            for subheading, content in split_into_sections(content, 3):
-                subsection = SubSection(heading=subheading, content=content)
+            for subheading, subcontent in split_into_sections(content, 3):
+                subsection = SubSection(heading=subheading, content=subcontent)
                 if section.is_release() or section.is_unreleased():
                     detect_subsection_metadata(subsection, ctx)
                 section.subsections.append(subsection)

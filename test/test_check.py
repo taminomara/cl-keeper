@@ -1107,12 +1107,12 @@ def test_override_severity_strict(data_regression):
 
 def _serialize_messages(ctx: Context):
     return [
-        dict(
-            mag=msg % args if args else msg,
-            pos=pos,
-            code=code.value,
-            scope=scope.value,
-            severity=severity.value,
-        )
-        for msg, args, pos, code, scope, severity in ctx._messages  # type: ignore
+        {
+            "mag": msg % args if args else msg,
+            "pos": pos,
+            "code": code.value,
+            "scope": scope.value,
+            "severity": severity.value,
+        }
+        for msg, args, pos, code, scope, severity in ctx._messages
     ]

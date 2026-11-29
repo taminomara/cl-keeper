@@ -445,11 +445,11 @@ def check_tags(
     sections: list[Section], ctx: Context, repo_versions: dict[str, RepoVersion]
 ):
     known_versions = set(repo_versions)
-    releases = set(
+    releases = {
         release.canonized_version
         for section in sections
         if (release := section.as_release())
-    )
+    }
     if not_in_repo := releases - known_versions:
         ctx.issue(
             IssueCode.MISSING_TAG_FOR_RELEASE,

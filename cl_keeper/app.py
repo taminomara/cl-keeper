@@ -21,7 +21,7 @@ import yuio.term
 import yuio.theme
 from markdown_it.tree import SyntaxTreeNode
 
-from cl_keeper._version import __version__
+from cl_keeper import __version__
 from cl_keeper.check import check as _check
 from cl_keeper.config import (
     PYTHON_PRESET,
@@ -1197,16 +1197,25 @@ def _report_latest_version_fail(
     what: str, version: str | None, map: tuple[int, int] | None, config: Config
 ) -> _t.Never:
     if config.version_format is VersionFormat.NONE:
-        reason = "`version_format` is set to `none`"
-        args = ()
-    else:
-        reason = f"{what} `%s` "
-        if map:
-            reason += f"on line `{map[0] + 1}` "
-        reason += "does not follow %s specification"
-        args = (version, config.version_format.value)
+        raise yuio.app.AppError(
+            "Can't determine the latest version because "
+            "`version_format` is set to `none`"
+        )
+    if map:
+        raise yuio.app.AppError(
+            "Can't determine the latest version because %s `%s` on line `%s` "
+            "does not follow %s specification",
+            what,
+            version,
+            map[0] + 1,
+            config.version_format.value,
+        )
     raise yuio.app.AppError(
-        "Can't determine the latest version because " + reason, *args
+        "Can't determine the latest version because %s `%s` "
+        "does not follow %s specification",
+        what,
+        version,
+        config.version_format.value,
     )
 
 
@@ -1252,9 +1261,9 @@ def _bump_version(
         case BumpMode.MAJOR:
             major, minor, patch, pre, post = major + 1, 0, 0, None, None
         case BumpMode.MINOR:
-            major, minor, patch, pre, post = major, minor + 1, 0, None, None
+            minor, patch, pre, post = minor + 1, 0, None, None
         case BumpMode.PATCH:
-            major, minor, patch, pre, post = major, minor, patch + 1, None, None
+            patch, pre, post = patch + 1, None, None
         case BumpMode.POST:
             if pre is not None:
                 raise yuio.app.AppError(

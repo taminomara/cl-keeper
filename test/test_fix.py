@@ -72,7 +72,7 @@ def _fix(
 
     ctx = _make_context(result, config, link_templates)
     check(parse(ctx), ctx, repo_versions)
-    codes = [code.value for _, _, _, code, _, _ in ctx._messages]  # type: ignore
+    codes = [code.value for _, _, _, code, _, _ in ctx._messages]
 
     return result, codes
 

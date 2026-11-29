@@ -598,10 +598,10 @@ def test_parse(input: str, config, data_regression):
 
     changelog = parse(ctx)
 
-    data = dict(
-        sections=[_serialize_section(section) for section in changelog.sections],
-        messages=_serialize_messages(ctx),
-    )
+    data = {
+        "sections": [_serialize_section(section) for section in changelog.sections],
+        "messages": _serialize_messages(ctx),
+    }
 
     data_regression.check(data)
 
@@ -611,49 +611,49 @@ def _serialize_section(section: Section):
         _serialize_subsection(subsection) for subsection in section.subsections
     ]
     if release := section.as_release():
-        return dict(
-            type="RELEASE",
-            version=release.version,
-            parsed_version=release.parsed_version and str(release.parsed_version),
-            canonized_version=release.canonized_version,
-            version_link=release.version_link,
-            version_label=release.version_label,
-            release_date=release.release_date and release.release_date.isoformat(),
-            release_date_fmt=release.release_date_fmt,
-            release_comment=release.release_comment,
-            subsections=subsections,
-        )
+        return {
+            "type": "RELEASE",
+            "version": release.version,
+            "parsed_version": release.parsed_version and str(release.parsed_version),
+            "canonized_version": release.canonized_version,
+            "version_link": release.version_link,
+            "version_label": release.version_label,
+            "release_date": release.release_date and release.release_date.isoformat(),
+            "release_date_fmt": release.release_date_fmt,
+            "release_comment": release.release_comment,
+            "subsections": subsections,
+        }
     elif unreleased := section.as_unreleased():
-        return dict(
-            type="UNRELEASED",
-            version_link=unreleased.version_link,
-            version_label=unreleased.version_label,
-            subsections=subsections,
-        )
+        return {
+            "type": "UNRELEASED",
+            "version_link": unreleased.version_link,
+            "version_label": unreleased.version_label,
+            "subsections": subsections,
+        }
     else:
-        return dict(
-            type="TRIVIA",
-            subsections=subsections,
-        )
+        return {
+            "type": "TRIVIA",
+            "subsections": subsections,
+        }
 
 
 def _serialize_subsection(subsection: SubSection):
-    return dict(
-        type=subsection.type.value,
-        category_kind=subsection.category_kind.value,
-        category=subsection.category,
-        sort_key=subsection.sort_key,
-    )
+    return {
+        "type": subsection.type.value,
+        "category_kind": subsection.category_kind.value,
+        "category": subsection.category,
+        "sort_key": subsection.sort_key,
+    }
 
 
 def _serialize_messages(ctx: Context):
     return [
-        dict(
-            mag=msg % args if args else msg,
-            pos=pos,
-            code=code.value,
-            scope=scope.value,
-            severity=severity.value,
-        )
-        for msg, args, pos, code, scope, severity in ctx._messages  # type: ignore
+        {
+            "mag": msg % args if args else msg,
+            "pos": pos,
+            "code": code.value,
+            "scope": scope.value,
+            "severity": severity.value,
+        }
+        for msg, args, pos, code, scope, severity in ctx._messages
     ]

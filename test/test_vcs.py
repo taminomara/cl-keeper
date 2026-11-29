@@ -20,19 +20,19 @@ from cl_keeper.vcs import detect_origin, get_repo_versions
         (
             "git+https://github.com/example/test.git",
             ReleaseLinkPreset.GITHUB.get_links().update_vars(
-                dict(host="github.com", repo="example/test"), override=True
+                {"host": "github.com", "repo": "example/test"}, override=True
             ),
         ),
         (
             "git+https://gist.github.com/example/test.git",
             ReleaseLinkPreset.GITHUB.get_links().update_vars(
-                dict(host="gist.github.com", repo="example/test"), override=True
+                {"host": "gist.github.com", "repo": "example/test"}, override=True
             ),
         ),
         (
             "git+https://gitlab.com/example/test.git",
             ReleaseLinkPreset.GITLAB.get_links().update_vars(
-                dict(host="gitlab.com", repo="example/test"), override=True
+                {"host": "gitlab.com", "repo": "example/test"}, override=True
             ),
         ),
         pytest.param(
@@ -115,7 +115,7 @@ def test_get_repo_versions(tmp_path):
         "1.x": ("1.x", datetime.date(2025, 1, 2), datetime.date(2025, 2, 2)),
     }
     assert versions["1.x"].parsed_version is None
-    assert [code for _, _, _, code, _, _ in ctx._messages] == [IssueCode.INVALID_TAG]  # type: ignore
+    assert [code for _, _, _, code, _, _ in ctx._messages] == [IssueCode.INVALID_TAG]
 
 
 def test_get_repo_versions_not_a_repo(tmp_path):

@@ -180,6 +180,8 @@ def fix(
     if diff or dry_run:
         _print_diff(original, result, ctx.path)
 
+    ctx.exit_if_has_errors()
+
 
 class BumpMode(enum.Enum):
     AUTO = "auto"

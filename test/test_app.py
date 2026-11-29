@@ -361,6 +361,31 @@ def test_fix_dry_run_then_fix_then_idempotent(project: Project):
     assert "No issues detected" in result.stderr
 
 
+def test_fix_fails_on_unfixable_errors(project: Project):
+    changelog = """
+    # Changelog
+
+    ## Unreleased
+
+    ## 1.0.0 - 2025-01-01
+
+    ### Added
+
+    - Feature.
+
+    ## 1.0.0 - 2025-01-01
+
+    ### Added
+
+    - Feature.
+    """
+    project.write("CHANGELOG.md", changelog)
+    result = project.run("fix")
+    assert result.returncode == 3
+    assert "Unfixed issues" in result.stderr
+    assert "DuplicateReleases" in result.stderr
+
+
 @pytest.mark.parametrize(
     "changelog",
     [

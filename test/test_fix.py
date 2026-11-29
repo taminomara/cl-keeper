@@ -1,11 +1,14 @@
+import datetime
 import pathlib
+import textwrap
 
 import pytest
 
 from cl_keeper.check import check
-from cl_keeper.config import Config, LinkTemplates
+from cl_keeper.config import Config, LinkTemplates, Wrapping
 from cl_keeper.context import Context
 from cl_keeper.fix import fix
+from cl_keeper.model import RepoVersion
 from cl_keeper.parse import parse
 from cl_keeper.render import render
 
@@ -32,29 +35,48 @@ DEFAULT_ITEM_CATEGORIES_CONFIG = Config(
 )
 
 
-def _make_context(input: str, config: Config):
+LINK_TEMPLATES = LinkTemplates(
+    "https://example.com/{prev_tag}..{tag}",
+    "https://example.com/{prev_tag}..HEAD",
+    "https://example.com/{tag}",
+    {},
+)
+
+
+def _make_context(
+    input: str, config: Config, link_templates: LinkTemplates | None = None
+):
     return Context(
         pathlib.Path("__test__"),
         pathlib.Path("__test__"),
         input,
         config.process_config(),
         False,
-        LinkTemplates("", "", "", {}),
+        link_templates or LinkTemplates("", "", "", {}),
         False,
     )
 
 
-def _fix(input: str, config: Config):
-    ctx = _make_context(input, config)
+def _fix(
+    input: str,
+    config: Config,
+    link_templates: LinkTemplates | None = None,
+    repo_versions: dict[str, RepoVersion] | None = None,
+):
+    ctx = _make_context(input, config, link_templates)
     changelog = parse(ctx)
-    fix(changelog, ctx, None)
+    fix(changelog, ctx, repo_versions)
     result = render(changelog, ctx)
 
-    ctx = _make_context(result, config)
-    check(parse(ctx), ctx, None)
+    ctx = _make_context(result, config, link_templates)
+    check(parse(ctx), ctx, repo_versions)
     codes = [code.value for _, _, _, code, _, _ in ctx._messages]  # type: ignore
 
     return result, codes
+
+
+def _dedent(text: str) -> str:
+    return textwrap.dedent(text).lstrip("\n")
 
 
 def _changelog(config: Config, item: str):
@@ -151,3 +173,185 @@ def test_fix_item_categories(config, input, expected, expected_codes):
     result, codes = _fix(_changelog(config, input), config)
     assert result == _changelog(config, expected)
     assert codes == expected_codes
+
+
+def test_fix_normalizes_changelog():
+    input = _dedent(
+        """
+        ## 1.0.0
+
+        ### Fixed
+
+        - Bug.
+
+        ### Added
+
+        - Feature.
+
+        ## 1.1.0 - 2025-02-01
+
+        ### Added
+
+        - Feature.
+
+        ## 0.9.0 - 2024-12-01
+
+        ### Added
+
+        - Feature.
+
+        ## Unreleased
+        """
+    )
+    repo_versions = {
+        "1.0.0": RepoVersion(
+            version="1.0.0",
+            parsed_version=None,
+            canonized_version="1.0.0",
+            author_date=datetime.date(2025, 1, 1),
+            committer_date=datetime.date(2025, 1, 2),
+        ),
+    }
+    result, codes = _fix(input, Config(), LINK_TEMPLATES, repo_versions)
+    assert result == _dedent(
+        """
+        # Changelog
+
+        ## [Unreleased]
+
+        ## [1.1.0] - 2025-02-01
+
+        ### Added
+
+        - Feature.
+
+        ## [1.0.0] - 2025-01-01
+
+        ### Added
+
+        - Feature.
+
+        ### Fixed
+
+        - Bug.
+
+        ## [0.9.0] - 2024-12-01
+
+        ### Added
+
+        - Feature.
+
+        [0.9.0]: https://example.com/v0.9.0
+        [1.0.0]: https://example.com/v0.9.0..v1.0.0
+        [1.1.0]: https://example.com/v1.0.0..v1.1.0
+        [unreleased]: https://example.com/v1.1.0..HEAD
+        """
+    )
+    assert "MissingTagForRelease" in codes
+
+
+RICH_CHANGELOG = """
+# Changelog
+
+Intro with *emphasis*, **bold**, `code`, a [link](https://example.com) and a footnote[^1].
+
+<!-- An HTML comment. -->
+
+> [!NOTE]
+> A GFM alert.
+
+## Unreleased
+
+- [added] Item with `code`, *emphasis* and [a link][ref]. Second line.\\
+  Hard break.
+
+  - Nested item.
+
+- [fixed] Item with a table below.
+
+  | A   | B   |
+  | --- | --- |
+  | 1   | 2   |
+
+  ```python
+  print("fenced code")
+  ```
+
+## 1.0.0 - 2025-01-01
+
+- [added] See [#12].
+- [fixed] Another list.
+
+Text after the list.
+
+[^1]: The footnote.
+
+[#12]: https://example.com/12
+[ref]: https://example.com/ref
+"""
+
+
+def test_fix_keeps_canonical_changelog_unchanged():
+    config = Config(use_default_item_categories=True, add_release_link=False)
+    result, codes = _fix(_dedent(RICH_CHANGELOG), config)
+    assert result == _dedent(RICH_CHANGELOG)
+    assert codes == []
+
+
+def test_fix_merges_change_lists():
+    input = _dedent(
+        """
+        # Changelog
+
+        ## Unreleased
+
+        - [fixed] Bug.
+
+        Text between lists.
+
+        - [added] Feature.
+        """
+    )
+    result, codes = _fix(input, DEFAULT_ITEM_CATEGORIES_CONFIG)
+    assert result == _dedent(
+        """
+        # Changelog
+
+        ## Unreleased
+
+        - [added] Feature.
+        - [fixed] Bug.
+
+        Text between lists.
+        """
+    )
+    assert codes == []
+
+
+@pytest.mark.parametrize(
+    ("wrapping", "expected"),
+    [
+        pytest.param(
+            40,
+            "- Some long text that should be wrapped\n  at forty characters.",
+            id="int",
+        ),
+        pytest.param(
+            Wrapping.NO,
+            "- Some long text that should be wrapped at forty characters.",
+            id="no",
+        ),
+        pytest.param(
+            Wrapping.KEEP,
+            "- Some long text that should be\n  wrapped at forty characters.",
+            id="keep",
+        ),
+    ],
+)
+def test_fix_wrapping(wrapping, expected):
+    input = (
+        "# Changelog\n\n## Unreleased\n\n"
+        "- Some long text that should be\n  wrapped at forty characters.\n"
+    )
+    result, _ = _fix(input, Config(format_wrapping=wrapping))
+    assert result == f"# Changelog\n\n## Unreleased\n\n{expected}\n"

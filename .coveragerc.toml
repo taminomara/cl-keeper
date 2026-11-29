@@ -1,5 +1,6 @@
 [run]
 relative_files = true
+patch = ["subprocess"]
 
 [report]
 include = ["cl_keeper/**/*.py"]

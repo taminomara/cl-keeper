@@ -910,7 +910,13 @@ def pre_commit_check_tag():
 
 
 def _load_config(global_config: GlobalConfig) -> tuple[Config, GlobalConfig]:
-    config = global_config.cfg
+    config = _load_config_file(global_config)
+    config.update(global_config.cfg)
+    return config.process_config(), global_config
+
+
+def _load_config_file(global_config: GlobalConfig) -> Config:
+    config = Config()
     if global_config.config_path is None:
         if global_config.file is Input.STDIN:
             root = pathlib.Path.cwd()
@@ -955,7 +961,7 @@ def _load_config(global_config: GlobalConfig) -> tuple[Config, GlobalConfig]:
             root = next_root
         if global_config.config_path is None:
             logger.info("using default config")
-            return config.process_config(), global_config
+            return config
         else:
             logger.debug("found config %s", global_config.config_path)
     else:
@@ -979,7 +985,7 @@ def _load_config(global_config: GlobalConfig) -> tuple[Config, GlobalConfig]:
                 global_config.config_path,
                 e,
             )
-            return config.process_config(), global_config
+            return config
         try:
             data = data["tool"]["cl_keeper"]
         except KeyError:
@@ -988,7 +994,7 @@ def _load_config(global_config: GlobalConfig) -> tuple[Config, GlobalConfig]:
                 global_config.config_path,
             )
             logger.info("using config from %s", global_config.config_path)
-            return config.process_config(), global_config
+            return config
 
         config.update(
             Config.load_from_parsed_file(data, path=global_config.config_path)
@@ -1005,7 +1011,7 @@ def _load_config(global_config: GlobalConfig) -> tuple[Config, GlobalConfig]:
         )
 
     logger.info("using config from %s", global_config.config_path)
-    return config.process_config(), global_config
+    return config
 
 
 def _locate_changelog() -> pathlib.Path | Input:

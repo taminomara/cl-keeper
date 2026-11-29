@@ -441,6 +441,24 @@ def test_config_in_parent_directory(project: Project):
     assert _is_python_format(result)
 
 
+def test_config_command_line_overrides_file(project: Project):
+    project.write(".cl-keeper.yaml", NO_REPO_CONFIG + "version_format: python\n")
+    project.write("CHANGELOG.md", PYTHON_ONLY_CHANGELOG)
+    result = project.run("--cfg-version-format", "semver", "-m", "check")
+    assert not _is_python_format(result)
+
+
+def test_config_command_line_overrides_pyproject_preset(project: Project):
+    (project.root / ".cl-keeper.yaml").unlink()
+    project.write(
+        "pyproject.toml",
+        "[tool.cl_keeper]\ncheck_repo_tags = false\nadd_release_link = false\n",
+    )
+    project.write("CHANGELOG.md", PYTHON_ONLY_CHANGELOG)
+    result = project.run("--cfg-version-format", "semver", "-m", "check")
+    assert not _is_python_format(result)
+
+
 def test_config_errors(project: Project):
     project.write(".cl-keeper.yml", NO_REPO_CONFIG)
     project.write("CHANGELOG.md", SORTED_CHANGELOG)

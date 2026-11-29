@@ -18,6 +18,7 @@
   tags.
 - Issues disabled with `severity: none` no longer reappear with `--strict`.
 - Fixed color markup in machine-readable diagnostics.
+- `--cfg-*` command line flags now override values from config files.
 
 ## [1.0.1] - 2026-05-12
 

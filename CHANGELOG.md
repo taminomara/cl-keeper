@@ -17,6 +17,7 @@
 - `clk bump` now ignores tags that don't follow the version format, such as floating `v1`
   tags.
 - Issues disabled with `severity: none` no longer reappear with `--strict`.
+- Fixed color markup in machine-readable diagnostics.
 
 ## [1.0.1] - 2026-05-12
 

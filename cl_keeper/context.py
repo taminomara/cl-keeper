@@ -5,6 +5,7 @@ import pathlib
 import typing as _t
 
 import yuio.io
+import yuio.string
 
 from cl_keeper.config import Config, Input, IssueCode, IssueSeverity, LinkTemplates
 from cl_keeper.typing import SupportsPos
@@ -135,6 +136,7 @@ class Context:
         if path is Input.STDIN:
             path = path.name
         for msg, args, pos, code, _, severity in self._messages:
+            msg = yuio.string.strip_color_tags(msg)
             if args:
                 msg %= args
             if pos:

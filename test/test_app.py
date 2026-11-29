@@ -236,6 +236,34 @@ def test_check_reads_stdin(project: Project):
     assert ":ERROR:DuplicateReleases:" in result.stdout
 
 
+def test_check_machine_readable_has_no_markup(project: Project):
+    project.write(".cl-keeper.yaml", LINK_TEMPLATES_CONFIG)
+    project.write(
+        "CHANGELOG.md",
+        """
+        # Changelog
+
+        ## [Unreleased]
+
+        ## [1.0.0] - 2025-01-01
+
+        ### Added
+
+        - Feature.
+
+        [1.0.0]: https://wrong.example.com
+        [unreleased]: https://example.com/v1.0.0..HEAD
+        """,
+    )
+    result = project.run("-m", "check")
+    lines = result.stdout.splitlines()
+    assert lines, result.stderr
+    for line in lines:
+        assert "<c " not in line
+        assert "</c>" not in line
+    assert any("https://example.com/v1.0.0" in line for line in lines)
+
+
 def test_check_strict_keeps_disabled_issues_disabled(project: Project):
     project.write(
         ".cl-keeper.yaml",

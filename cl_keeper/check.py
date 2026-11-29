@@ -87,8 +87,8 @@ def check_duplicates_in_subsections(section: Section, ctx: Context):
                     ctx.issue(
                         IssueCode.DUPLICATE_CHANGE_CATEGORIES,
                         "Found multiple sub-sections for change category `%s` in %s",
-                        section.what(),
                         subsection.category,
+                        section.what(),
                         pos=subsection,
                     )
                 else:

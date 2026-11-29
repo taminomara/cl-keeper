@@ -4,9 +4,10 @@
 
 - Fixed `clk fix` inserting item category prefix after a code span, and emoji item
   categories not being detected when followed by a code span or punctuation.
-- Fixed `clk fix` removing code spans, emphasis, links and HTML from release headings.
-  Headings with formatting around version or category names are now reported instead of
-  being silently rewritten.
+- Fixed `clk fix` removing or moving content of release and change category headings.
+  Correct headings are no longer rewritten, and headings that can't be rewritten without
+  losing content are left as they are. Headings with formatting around version or category
+  names are now reported instead of being silently rewritten.
 - Fixed `clk fix` printing nothing when reading an already formatted changelog from stdin.
 - Fixed `clk bump` placing new sections above the changelog title when there was no
   unreleased section.

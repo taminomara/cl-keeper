@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from markdown_it.common.utils import normalizeReference
 from markdown_it.token import Token
 from markdown_it.tree import SyntaxTreeNode
 
@@ -58,24 +59,32 @@ def fix(
         ):
             release.release_date = data.author_date
 
+        old_link, old_label = section.version_link, section.version_label
         if ctx.config.add_release_link:
             section.version_link, prev_tag = make_link_for_section(
                 section, prev_tag, repo_versions, ctx
             )
             section.version_label = format_section_label(section, ctx)
-            if section.version_label:
-                changelog.parser_env["references"][section.version_label] = {
-                    "title": "",
-                    "href": section.version_link,
-                    "map": None,
-                }
+            if section.version_label and section.version_link:
+                reference = {"title": "", "href": section.version_link, "map": None}
+                changelog.parser_env["references"][section.version_label] = reference
+                if old_label == normalizeReference(section.version_label):
+                    # Updates the link even if heading is not rebuilt.
+                    changelog.parser_env["references"][old_label] = reference
 
-        section.heading = format_section_heading(section, ctx)
+        if section.heading is None or (
+            section.can_rebuild_heading
+            and not _is_heading_up_to_date(section, old_link, old_label, ctx)
+        ):
+            section.heading = format_section_heading(section, ctx)
 
         section.subsections = sorted_subsections(section.subsections)
         for subsection in reversed(section.subsections):
-            if subsection.category_kind is SubSectionCategoryKind.KNOWN and (
-                heading := ctx.config.change_categories[subsection.category]
+            if (
+                subsection.category_kind is SubSectionCategoryKind.KNOWN
+                and (heading := ctx.config.change_categories[subsection.category])
+                and subsection.can_rebuild_heading
+                and subsection.heading_text != heading
             ):
                 subsection.heading = format_heading(heading, 3)
             if ctx.config.item_categories:
@@ -85,6 +94,22 @@ def fix(
                         continue
                     changelist.children = sorted_items(changelist.children)
                 fix_headings_in_changelists(subsection.content, ctx)
+
+
+def _is_heading_up_to_date(
+    section: ReleaseSection | UnreleasedSection,
+    old_link: str | None,
+    old_label: str | None,
+    ctx: Context,
+) -> bool:
+    if section.heading_text != format_section_heading_text(section, ctx):
+        return False
+    if ctx.config.add_release_link and section.version_link:
+        # Reference links are updated through their definitions, but inline links
+        # are a part of the heading, and are converted to reference links.
+        label = section.version_label
+        return label is not None and old_label == normalizeReference(label)
+    return old_link is None
 
 
 def merge_changelists_in_subsection(content: list[SyntaxTreeNode]):

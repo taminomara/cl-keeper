@@ -200,6 +200,11 @@ def _release(heading: str) -> str:
             id="html_anchor",
         ),
         pytest.param(
+            '## <a name="1.0.0"></a>1.0.0 (2025-01-01)',
+            '## <a name="1.0.0"></a>1.0.0 - 2025-01-01',
+            id="html_anchor_kept_when_heading_is_fixed",
+        ),
+        pytest.param(
             "## 1.0.0 (2025-01-01) - drops `py37` **support**",
             "## 1.0.0 - 2025-01-01 - drops `py37` **support**",
             id="formatting_in_comment_kept_when_heading_is_fixed",
@@ -232,6 +237,102 @@ def test_fix_keeps_link_in_comment_when_adding_version_link():
         """
     )
     assert codes == []
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        pytest.param("## <sub>1.0.0</sub> - 2025-01-01", id="html_around_version"),
+        pytest.param("## 1.0.0 - <b>2025-01-01</b> - note", id="html_around_date"),
+        pytest.param("## 1.0.0 - 2025-01-01 <!-- keep -->", id="trailing_html"),
+        pytest.param(
+            "## 1.0.0 - [2025-01-01](https://example.com)", id="link_around_date"
+        ),
+        pytest.param(
+            "## 1.0.0 - 2025-01-01 ![badge](https://example.com/badge.svg)",
+            id="image",
+        ),
+        pytest.param("## 1.0.0 - 2025-01-01[^1]", id="footnote"),
+    ],
+)
+def test_fix_does_not_touch_correct_release_heading(heading):
+    input = _release(heading) + "\n[^1]: Footnote.\n"
+    result, codes = _fix(input, NO_LINKS_CONFIG)
+    assert result.startswith(_release(heading))
+    assert codes == []
+
+
+@pytest.mark.parametrize(
+    ("heading", "config", "code"),
+    [
+        pytest.param(
+            "## 1.0.0 (2025-01-01) <!-- keep -->",
+            NO_LINKS_CONFIG,
+            "ReleaseHeadingFormat",
+            id="trailing_html",
+        ),
+        pytest.param(
+            "## <sub>1.0.0</sub> - 2025-01-01",
+            Config(),
+            "MissingReleaseLink",
+            id="html_around_version",
+        ),
+        pytest.param(
+            "## 1.0.0 - [2025-01-01](https://example.com)",
+            Config(),
+            "MissingReleaseLink",
+            id="link_around_date",
+        ),
+    ],
+)
+def test_fix_reports_heading_that_cant_be_rewritten(heading, config, code):
+    result, codes = _fix(_release(heading), config, LINK_TEMPLATES)
+    assert f"\n{heading}\n" in result
+    assert code in codes
+
+
+def test_fix_updates_link_definition_of_untouched_heading():
+    input = _dedent(
+        """
+        # Changelog
+
+        ## [Unreleased] <!-- next -->
+
+        ## [1.0.0] - 2025-01-01 <!-- keep -->
+
+        ### Added
+
+        - x
+
+        [1.0.0]: https://wrong.example.com
+        [unreleased]: https://wrong.example.com
+        """
+    )
+    result, codes = _fix(input, Config(), LINK_TEMPLATES)
+    assert result == input.replace(
+        "https://wrong.example.com\n[unreleased]: https://wrong.example.com",
+        "https://example.com/v1.0.0\n[unreleased]: https://example.com/v1.0.0..HEAD",
+    )
+    assert codes == []
+
+
+@pytest.mark.parametrize(
+    ("heading", "codes"),
+    [
+        pytest.param("### Added <!-- keep -->", [], id="html"),
+        pytest.param("### [Added](https://example.com)", [], id="link"),
+        pytest.param(
+            "### added <!-- keep -->",
+            ["ChangeCategoryHeadingFormat"],
+            id="cant_be_rewritten",
+        ),
+    ],
+)
+def test_fix_keeps_change_category_heading_content(heading, codes):
+    input = f"# Changelog\n\n## Unreleased\n\n{heading}\n\n- x\n"
+    result, result_codes = _fix(input, NO_LINKS_CONFIG)
+    assert result == input
+    assert result_codes == codes
 
 
 def test_fix_normalizes_changelog():

@@ -184,15 +184,19 @@ def create_section(
     lead = len(raw_text) - len(raw_text.lstrip())
 
     if unreleased_match := re.search(ctx.config.unreleased_pattern, heading_text):
-        link, label = _find_link(
+        link_tokens = _find_link(
             parts, lead + unreleased_match.start(), lead + unreleased_match.end()
         )
+        link, label = _link_target(link_tokens)
+        heading_html = _leading_html(parts)
         section = UnreleasedSection(
             heading=heading,
             subsections=subsections,
             version_link=link,
             version_label=label,
-            heading_html=[token for token, _ in parts if token.type == "html_inline"],
+            heading_text=heading_text,
+            heading_html=heading_html,
+            can_rebuild_heading=_can_rebuild_heading(parts, heading_html + link_tokens),
         )
 
         canonical_heading = format_section_heading_text(section, ctx)
@@ -222,9 +226,10 @@ def create_section(
         return section
 
     version = version_match.group(0)
-    link, label = _find_link(
+    link_tokens = _find_link(
         parts, lead + version_match.start(), lead + version_match.end()
     )
+    link, label = _link_target(link_tokens)
 
     parsed_version = parse_version(version, ctx.config)
     if parsed_version is None and ctx.config.version_format is not VersionFormat.NONE:
@@ -334,6 +339,15 @@ def create_section(
         else None
     )
 
+    heading_html = _leading_html(parts)
+    comment_tokens = release_comment_tokens or []
+    can_rebuild_heading = _can_rebuild_heading(
+        parts, heading_html + link_tokens + comment_tokens
+    ) and (
+        # Comment tokens are incomplete if formatting starts before the comment.
+        "".join(map(_token_text, comment_tokens)) == release_comment
+    )
+
     section = ReleaseSection(
         heading=heading,
         subsections=subsections,
@@ -346,12 +360,9 @@ def create_section(
         release_date_fmt=release_date_fmt,
         release_comment=release_comment,
         release_comment_tokens=release_comment_tokens,
-        heading_html=[
-            token
-            for token, _ in parts
-            if token.type == "html_inline"
-            and not any(token is t for t in release_comment_tokens or [])
-        ],
+        heading_text=heading_text,
+        heading_html=heading_html,
+        can_rebuild_heading=can_rebuild_heading,
     )
 
     if not ctx.config.add_release_date and section.release_date_fmt is not None:
@@ -384,6 +395,11 @@ def detect_subsection_metadata(subsection: SubSection, ctx: Context):
     """
 
     heading = _node_to_text(subsection.heading)
+    if subsection.heading is not None:
+        subsection.heading_text = heading
+        subsection.can_rebuild_heading = _can_rebuild_heading(
+            _heading_parts(subsection.heading), []
+        )
 
     if subsection.heading is None or subsection.heading.tag != "h3" or heading is None:
         subsection.type = SubSectionType.TRIVIA
@@ -489,27 +505,49 @@ _MARKUP_TOKENS = {
 
 
 def _heading_parts(heading: SyntaxTreeNode) -> list[tuple[Token, str]]:
+    return [
+        (token, _token_text(token))
+        for child in heading.children
+        for token in (child.token.children if child.token else None) or []
+    ]
+
+
+def _token_text(token: Token) -> str:
     # Formatting markup is a part of heading text, so that formatted headings
     # are not considered canonical. Links and HTML are not.
-    parts: list[tuple[Token, str]] = []
-    for child in heading.children:
-        for token in (child.token.children if child.token else None) or []:
-            if token.type == "text":
-                parts.append((token, token.content))
-            elif token.type == "code_inline":
-                parts.append((token, token.markup + token.content + token.markup))
-            elif token.type in _MARKUP_TOKENS:
-                parts.append((token, token.markup))
-            else:
-                parts.append((token, ""))
-    return parts
+    if token.type == "text":
+        return token.content
+    elif token.type == "code_inline":
+        return token.markup + token.content + token.markup
+    elif token.type in _MARKUP_TOKENS:
+        return token.markup
+    else:
+        return ""
 
 
-def _find_link(
-    parts: list[tuple[Token, str]], start: int, end: int
-) -> tuple[str | None, str | None]:
+def _leading_html(parts: list[tuple[Token, str]]) -> list[Token]:
+    html: list[Token] = []
+    for token, text in parts:
+        if token.type == "html_inline":
+            html.append(token)
+        elif token.type != "text" or text:
+            break
+    return html
+
+
+def _can_rebuild_heading(parts: list[tuple[Token, str]], kept: list[Token]) -> bool:
+    # Tokens without text don't affect whether a heading is canonical, and are lost
+    # when it is rebuilt, unless they are explicitly kept.
+    return all(
+        text or token.type == "text" or any(token is t for t in kept)
+        for token, text in parts
+    )
+
+
+def _find_link(parts: list[tuple[Token, str]], start: int, end: int) -> list[Token]:
     """
-    Find a link that contains text between `start` and `end`.
+    Find opening and closing tokens of a link that contains text between `start`
+    and `end`.
 
     """
 
@@ -521,9 +559,15 @@ def _find_link(
         elif token.type == "link_close" and opened:
             link, link_start = opened.pop()
             if link_start <= start and end <= pos:
-                return str(link.attrs.get("href", "")) or None, link.meta.get("label")
+                return [link, token]
         pos += len(text)
-    return None, None
+    return []
+
+
+def _link_target(link: list[Token]) -> tuple[str | None, str | None]:
+    if not link:
+        return None, None
+    return str(link[0].attrs.get("href", "")) or None, link[0].meta.get("label")
 
 
 def _slice_inline(parts: list[tuple[Token, str]], start: int, end: int) -> list[Token]:

@@ -54,8 +54,14 @@ class Section:
     #: Section content.
     subsections: list[SubSection]
 
-    #: Inline HTML from the heading, such as anchors, kept when heading is rebuilt.
+    #: Text of the heading as it was written in the changelog.
+    heading_text: str | None = None
+
+    #: Inline HTML at the start of the heading, kept when heading is rebuilt.
     heading_html: list[Token] = dataclasses.field(default_factory=list)
+
+    #: Unset if rebuilding the heading would lose or move some of its content.
+    can_rebuild_heading: bool = True
 
     def what(self) -> yuio.string.Colorable:
         return "trivia section"
@@ -178,6 +184,12 @@ class SubSection:
 
     #: Subsection heading, can be missing for trivia subsections.
     heading: SyntaxTreeNode | None = None
+
+    #: Text of the heading as it was written in the changelog.
+    heading_text: str | None = None
+
+    #: Unset if rebuilding the heading would lose or move some of its content.
+    can_rebuild_heading: bool = True
 
     #: Whether `category` was recognized as a known category. Trivia subsections
     #: are always `UNKNOWN`.

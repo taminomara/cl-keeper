@@ -189,6 +189,7 @@ def create_section(
         )
         link, label = _link_target(link_tokens)
         heading_html = _leading_html(parts)
+        heading_comments = _trailing_comments(parts)
         section = UnreleasedSection(
             heading=heading,
             subsections=subsections,
@@ -196,7 +197,10 @@ def create_section(
             version_label=label,
             heading_text=heading_text,
             heading_html=heading_html,
-            can_rebuild_heading=_can_rebuild_heading(parts, heading_html + link_tokens),
+            heading_comments=heading_comments,
+            can_rebuild_heading=_can_rebuild_heading(
+                parts, heading_html + link_tokens + heading_comments
+            ),
         )
 
         canonical_heading = format_section_heading_text(section, ctx)
@@ -341,8 +345,13 @@ def create_section(
 
     heading_html = _leading_html(parts)
     comment_tokens = release_comment_tokens or []
+    heading_comments = [
+        token
+        for token in _trailing_comments(parts)
+        if not any(token is t for t in comment_tokens)
+    ]
     can_rebuild_heading = _can_rebuild_heading(
-        parts, heading_html + link_tokens + comment_tokens
+        parts, heading_html + link_tokens + comment_tokens + heading_comments
     ) and (
         # Comment tokens are incomplete if formatting starts before the comment.
         "".join(map(_token_text, comment_tokens)) == release_comment
@@ -362,6 +371,7 @@ def create_section(
         release_comment_tokens=release_comment_tokens,
         heading_text=heading_text,
         heading_html=heading_html,
+        heading_comments=heading_comments,
         can_rebuild_heading=can_rebuild_heading,
     )
 
@@ -533,6 +543,18 @@ def _leading_html(parts: list[tuple[Token, str]]) -> list[Token]:
         elif token.type != "text" or text:
             break
     return html
+
+
+def _trailing_comments(parts: list[tuple[Token, str]]) -> list[Token]:
+    # Unlike other HTML, comments don't wrap anything, so they can be safely
+    # put back at the end of a rebuilt heading.
+    comments: list[Token] = []
+    for token, text in reversed(parts):
+        if token.type == "html_inline" and token.content.startswith("<!--"):
+            comments.append(token)
+        elif token.type != "text" or text.strip():
+            break
+    return comments[::-1]
 
 
 def _can_rebuild_heading(parts: list[tuple[Token, str]], kept: list[Token]) -> bool:

@@ -594,6 +594,75 @@ def test_bump(project: Project, args, version):
 
 
 @pytest.mark.parametrize(
+    ("config", "heading", "expected"),
+    [
+        pytest.param(
+            NO_REPO_CONFIG,
+            "## Unreleased <!-- next -->",
+            "## Unreleased <!-- next -->",
+            id="comment",
+        ),
+        pytest.param(
+            NO_REPO_CONFIG,
+            '## <a name="next"></a>Unreleased',
+            '## <a name="next"></a>Unreleased',
+            id="anchor",
+        ),
+        pytest.param(
+            LINK_TEMPLATES_CONFIG,
+            "## Unreleased <!-- next -->",
+            "## [Unreleased] <!-- next -->",
+            id="comment_and_new_link",
+        ),
+        pytest.param(
+            LINK_TEMPLATES_CONFIG,
+            "## [Unreleased](https://old.example.com) <!-- next -->",
+            "## [Unreleased] <!-- next -->",
+            id="comment_and_inline_link",
+        ),
+    ],
+)
+def test_bump_keeps_unreleased_heading(project: Project, config, heading, expected):
+    project.write(".cl-keeper.yaml", config)
+    project.write(
+        "CHANGELOG.md", f"# Changelog\n\n{heading}\n\n### Added\n\n- Feature.\n"
+    )
+    result = project.run("bump", "1.0.0")
+    assert result.returncode == 0, result.stderr
+    text = project.read()
+    assert text.startswith(f"# Changelog\n\n{expected}\n\n## ")
+    assert f"- {TODAY}\n\n### Added\n\n- Feature.\n" in text
+    if config == LINK_TEMPLATES_CONFIG:
+        assert "[unreleased]: https://example.com/v1.0.0..HEAD" in text
+
+
+def test_bump_updates_link_of_unreleased_heading_with_comment(project: Project):
+    project.write(".cl-keeper.yaml", LINK_TEMPLATES_CONFIG)
+    project.write(
+        "CHANGELOG.md",
+        BUMP_CHANGELOG.replace("## [Unreleased]", "## [Unreleased] <!-- next -->"),
+    )
+    result = project.run("bump", "1.1.0")
+    assert result.returncode == 0, result.stderr
+    text = project.read()
+    assert "## [Unreleased] <!-- next -->\n\n## [1.1.0] - " in text
+    assert "[unreleased]: https://example.com/v1.1.0..HEAD" in text
+    assert "update it manually" not in result.stderr
+
+
+def test_bump_warns_if_unreleased_heading_cant_be_updated(project: Project):
+    project.write(".cl-keeper.yaml", LINK_TEMPLATES_CONFIG)
+    heading = '## Unreleased <a name="next"></a>'
+    project.write(
+        "CHANGELOG.md", f"# Changelog\n\n{heading}\n\n### Added\n\n- Feature.\n"
+    )
+    result = project.run("bump", "1.0.0")
+    assert result.returncode == 0, result.stderr
+    assert project.read().startswith(f"# Changelog\n\n{heading}\n\n## [1.0.0]")
+    assert "update it manually" in " ".join(result.stderr.split())
+
+
+@pytest.mark.parametrize(
     ("unreleased", "version"),
     [
         pytest.param("### Fixed\n\n- Bug.", "1.0.1", id="patch"),

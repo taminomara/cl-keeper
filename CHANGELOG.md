@@ -31,6 +31,7 @@
 - Fixed a comma after release version being parsed as part of the version.
 - Fixed shell injection through GitHub Action inputs. Config and changelog paths with
   spaces now work.
+- Fixed `clk bump` removing comments and anchors from the unreleased heading.
 
 ## [1.0.1] - 2026-05-12
 

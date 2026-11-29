@@ -205,6 +205,21 @@ def _release(heading: str) -> str:
             id="html_anchor_kept_when_heading_is_fixed",
         ),
         pytest.param(
+            "## 1.0.0 (2025-01-01) <!-- keep -->",
+            "## 1.0.0 - 2025-01-01 <!-- keep -->",
+            id="comment_kept_when_heading_is_fixed",
+        ),
+        pytest.param(
+            "## 1.0.0 (2025-01-01) - note <!-- keep -->",
+            "## 1.0.0 - 2025-01-01 - note <!-- keep -->",
+            id="comment_after_release_comment",
+        ),
+        pytest.param(
+            "## 1.0.0 (2025-01-01) - note<!-- keep -->",
+            "## 1.0.0 - 2025-01-01 - note<!-- keep -->",
+            id="comment_attached_to_release_comment",
+        ),
+        pytest.param(
             "## 1.0.0 (2025-01-01) - drops `py37` **support**",
             "## 1.0.0 - 2025-01-01 - drops `py37` **support**",
             id="formatting_in_comment_kept_when_heading_is_fixed",
@@ -266,7 +281,7 @@ def test_fix_does_not_touch_correct_release_heading(heading):
     ("heading", "config", "code"),
     [
         pytest.param(
-            "## 1.0.0 (2025-01-01) <!-- keep -->",
+            '## 1.0.0 (2025-01-01) <a name="x"></a>',
             NO_LINKS_CONFIG,
             "ReleaseHeadingFormat",
             id="trailing_html",

@@ -59,24 +59,9 @@ def fix(
         ):
             release.release_date = data.author_date
 
-        old_link, old_label = section.version_link, section.version_label
-        if ctx.config.add_release_link:
-            section.version_link, prev_tag = make_link_for_section(
-                section, prev_tag, repo_versions, ctx
-            )
-            section.version_label = format_section_label(section, ctx)
-            if section.version_label and section.version_link:
-                reference = {"title": "", "href": section.version_link, "map": None}
-                changelog.parser_env["references"][section.version_label] = reference
-                if old_label == normalizeReference(section.version_label):
-                    # Updates the link even if heading is not rebuilt.
-                    changelog.parser_env["references"][old_label] = reference
-
-        if section.heading is None or (
-            section.can_rebuild_heading
-            and not _is_heading_up_to_date(section, old_link, old_label, ctx)
-        ):
-            section.heading = format_section_heading(section, ctx)
+        prev_tag, _ = update_section_heading(
+            changelog, section, prev_tag, repo_versions, ctx
+        )
 
         section.subsections = sorted_subsections(section.subsections)
         for subsection in reversed(section.subsections):
@@ -94,6 +79,43 @@ def fix(
                         continue
                     changelist.children = sorted_items(changelist.children)
                 fix_headings_in_changelists(subsection.content, ctx)
+
+
+def update_section_heading(
+    changelog: Changelog,
+    section: ReleaseSection | UnreleasedSection,
+    prev_tag: str | None,
+    repo_versions: dict[str, RepoVersion] | None,
+    ctx: Context,
+) -> tuple[str | None, bool]:
+    """
+    Update release link and heading of a section.
+
+    Returns a tag that the next section should be compared to, and whether
+    the heading is up to date.
+
+    """
+
+    old_link, old_label = section.version_link, section.version_label
+    if ctx.config.add_release_link:
+        section.version_link, prev_tag = make_link_for_section(
+            section, prev_tag, repo_versions, ctx
+        )
+        section.version_label = format_section_label(section, ctx)
+        if section.version_label and section.version_link:
+            reference = {"title": "", "href": section.version_link, "map": None}
+            changelog.parser_env["references"][section.version_label] = reference
+            if old_label == normalizeReference(section.version_label):
+                # Updates the link even if heading is not rebuilt.
+                changelog.parser_env["references"][old_label] = reference
+
+    if section.heading is not None:
+        if _is_heading_up_to_date(section, old_link, old_label, ctx):
+            return prev_tag, True
+        if not section.can_rebuild_heading:
+            return prev_tag, False
+    section.heading = format_section_heading(section, ctx)
+    return prev_tag, True
 
 
 def _is_heading_up_to_date(
@@ -333,6 +355,10 @@ def format_section_heading(section: Section, ctx: Context) -> SyntaxTreeNode:
             inline.append(
                 Token("text", "", 0, content=ctx.config.release_decorations[1])
             )
+
+    for comment in section.heading_comments:
+        inline.append(Token("text", "", 0, content=" "))
+        inline.append(comment)
 
     return SyntaxTreeNode(
         [

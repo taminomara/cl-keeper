@@ -34,9 +34,7 @@ from cl_keeper.config import (
 )
 from cl_keeper.context import Context, IssueCode, IssueScope
 from cl_keeper.fix import fix as _fix
-from cl_keeper.fix import format_section_heading as _format_section_heading
-from cl_keeper.fix import format_section_label as _format_section_label
-from cl_keeper.fix import make_link_for_section as _make_link_for_section
+from cl_keeper.fix import update_section_heading as _update_section_heading
 from cl_keeper.model import (
     Changelog,
     ReleaseSection,
@@ -394,10 +392,12 @@ def bump(
     if edit and not dry_run:
         _edit_section(changelog, ctx, new_section)
 
+    # Unreleased section is reused to keep content of its heading.
+    unreleased = found.as_unreleased()
+    assert unreleased
+    unreleased.subsections = []
     changelog.sections[insert_at_pos:insert_at_pos] = new_sections = [
-        UnreleasedSection(
-            heading=None, subsections=[], version_link=None, version_label=None
-        ),
+        unreleased,
         new_section,
     ]
 
@@ -408,19 +408,15 @@ def bump(
         else None
     )
     for section in reversed(new_sections):
-        if ctx.config.add_release_link:
-            section.version_link, prev_tag = _make_link_for_section(
-                section, prev_tag, repo_versions, ctx
+        prev_tag, up_to_date = _update_section_heading(
+            changelog, section, prev_tag, repo_versions, ctx
+        )
+        if not up_to_date:
+            yuio.io.warning(
+                "Can't update heading of %s without losing or moving its content, "
+                "please update it manually",
+                section.what(),
             )
-            section.version_label = _format_section_label(section, ctx)
-            if section.version_label:
-                changelog.parser_env["references"][section.version_label] = {
-                    "title": "",
-                    "href": section.version_link,
-                    "map": None,
-                }
-
-        section.heading = _format_section_heading(section, ctx)
 
     result = _render(changelog, ctx)
 

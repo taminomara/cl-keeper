@@ -60,6 +60,9 @@ class Section:
     #: Inline HTML at the start of the heading, kept when heading is rebuilt.
     heading_html: list[Token] = dataclasses.field(default_factory=list)
 
+    #: HTML comments at the end of the heading, kept when heading is rebuilt.
+    heading_comments: list[Token] = dataclasses.field(default_factory=list)
+
     #: Unset if rebuilding the heading would lose or move some of its content.
     can_rebuild_heading: bool = True
 

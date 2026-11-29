@@ -74,9 +74,9 @@ class Context:
         scope: IssueScope = IssueScope.CHANGELOG,
     ):
         severity = self.config.severity.get(code, code.default_severity())
-        severity = self._up(severity)
         if severity is IssueSeverity.NONE:
             return
+        severity = self._up(severity)
         if severity.value >= IssueSeverity.ERROR.value:
             self._has_errors = True
         if isinstance(pos, SupportsPos):

@@ -236,6 +236,32 @@ def test_check_reads_stdin(project: Project):
     assert ":ERROR:DuplicateReleases:" in result.stdout
 
 
+def test_check_strict_keeps_disabled_issues_disabled(project: Project):
+    project.write(
+        ".cl-keeper.yaml",
+        NO_REPO_CONFIG
+        + """
+severity:
+  ReleaseHasNoChangeCategories: none
+""",
+    )
+    project.write(
+        "CHANGELOG.md",
+        """
+        # Changelog
+
+        ## Unreleased
+
+        ## 1.0.0 - 2025-01-01
+
+        - Feature.
+        """,
+    )
+    result = project.run("--strict", "-m", "check")
+    assert result.stdout == ""
+    assert result.returncode == 0
+
+
 # --- clk fix -----------------------------------------------------------------
 
 

@@ -522,6 +522,33 @@ def test_bump_without_unreleased_section(project: Project):
 
 
 @pytest.mark.parametrize(
+    ("config", "latest", "tags", "args", "version"),
+    [
+        pytest.param("", "1.0.0-rc", [], ["--rc"], "1.0.0-rc1", id="semver_rc_rc"),
+        pytest.param("", "1.0.0-rc", [], ["patch"], "1.0.1", id="semver_rc_patch"),
+    ],
+)
+def test_bump_from_unusual_latest_version(
+    project: Project, config, latest, tags, args, version
+):
+    project.write(
+        ".cl-keeper.yaml",
+        f"check_repo_tags: {'true' if tags else 'false'}\n"
+        "add_release_link: false\n"
+        "ignore_missing_releases_regexp: '.*'\n" + config,
+    )
+    changelog = "# Changelog\n\n## Unreleased\n\n### Fixed\n\n- Bug.\n"
+    if latest:
+        changelog += f"\n## {latest} - 2025-01-01\n\n### Added\n\n- Feature.\n"
+    project.write("CHANGELOG.md", changelog)
+    project.commit(*tags)
+    result = project.run("bump", *args)
+    assert "Traceback" not in result.stderr, result.stderr
+    assert result.returncode == 0, result.stderr
+    assert f"## {version} - {TODAY}" in project.read()
+
+
+@pytest.mark.parametrize(
     ("config", "changelog", "args", "message"),
     [
         pytest.param(

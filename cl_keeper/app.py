@@ -1346,7 +1346,7 @@ def _split_semver_prerelease(pre: str | None) -> tuple[str, int] | None:
     if pre is None:
         return None
     if match := _SEMVER_PRERELEASE_RE.match(pre):
-        return match.group(1).rstrip(".-"), int(match.group(2))
+        return match.group(1).rstrip(".-"), int(match.group(2) or 0)
     else:
         return pre, 0
 

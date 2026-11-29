@@ -10,6 +10,7 @@
 - Fixed `clk fix` printing nothing when reading an already formatted changelog from stdin.
 - Fixed `clk bump` placing new sections above the changelog title when there was no
   unreleased section.
+- Fixed `clk bump` crashing on pre-releases without a number (like `1.0.0-rc`).
 
 ## [1.0.1] - 2026-05-12
 

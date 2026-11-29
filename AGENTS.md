@@ -12,12 +12,12 @@ they don't manage.
 
 ## Tooling
 
-- Python 3.14 for development (pinned in `.python-version`), 3.12 and newer
+- Python 3.15 for development (pinned in `.python-version`), 3.12 and newer
   supported.
 - Dependencies are managed with `uv add` / `uv sync`. If you edit them by hand,
   pin exact versions and run `uv lock`.
-- Tests run under `tox` (with `tox-uv`), envs are in `tox.toml`: `3.14`, `3.13`,
-  `3.12`, `lint`, `type`, `type-runtime` (`cl_keeper/` against runtime
+- Tests run under `tox` (with `tox-uv`), envs are in `tox.toml`: `3.15`, `3.14`,
+  `3.13`, `3.12`, `lint`, `type`, `type-runtime` (`cl_keeper/` against runtime
   dependencies alone), and `coverage-clean` / `coverage-combine`.
 - `poe` wraps the common commands, see `poe_tasks.toml`.
 - Linting is done by `prek`, types are checked by `ty`.
@@ -29,7 +29,7 @@ uv sync                  # install the dev environment
 uv run prek install      # run hooks on every commit
 uv run poe lint          # ruff and hygiene hooks
 uv run poe type          # ty
-uv run poe test          # tests on Python 3.14 with coverage
+uv run poe test          # tests on Python 3.15 with coverage
 uv run poe test-all      # lint, types and the full Python matrix
 uv run poe test -k test_bump -v   # extra args go to pytest
 uv run poe doc           # build documentation

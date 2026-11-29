@@ -33,6 +33,7 @@
   spaces now work.
 - Fixed `clk bump` removing comments and anchors from the unreleased heading.
 - Stopped publishing pre-compiled binaries with releases.
+- Added support for Python 3.15.
 
 ## [1.0.1] - 2026-05-12
 

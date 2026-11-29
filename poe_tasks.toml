@@ -10,8 +10,8 @@ help = "Run type checker"
 cmd = "tox -e type,type-runtime"
 
 [tasks.test]
-help = "Run tests on python 3.14; extra args go to pytest"
-shell = 'PYTEST_ADDOPTS="$PYTEST_ADDOPTS ${POE_EXTRA_ARGS#-- }" tox -e coverage-clean,3.14,coverage-combine'
+help = "Run tests on python 3.15; extra args go to pytest"
+shell = 'PYTEST_ADDOPTS="$PYTEST_ADDOPTS ${POE_EXTRA_ARGS#-- }" tox -e coverage-clean,3.15,coverage-combine'
 
 [tasks.test-all]
 help = "Run lint, type and the tests on every supported Python, then report combined coverage; extra args go to pytest"

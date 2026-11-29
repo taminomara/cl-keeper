@@ -28,6 +28,8 @@
 - Fixed `clk check-tag` rejecting all tags when `version_format` is `none`.
 - Fixed a byte-order mark at the start of the changelog causing a second title.
 - Fixed a comma after release version being parsed as part of the version.
+- Fixed shell injection through GitHub Action inputs. Config and changelog paths with
+  spaces now work.
 
 ## [1.0.1] - 2026-05-12
 

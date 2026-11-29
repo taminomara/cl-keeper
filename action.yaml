@@ -82,13 +82,20 @@ runs:
     - name: Run Changelog Keeper
       id: run-clk
       shell: bash
+      # Inputs are passed through `env` so that the shell never executes them.
       run: |
-        clk find ${{ inputs.version }} --color=true --json -o /tmp/changelog.json $FLAG_CONFIG $FLAG_CHANGELOG $FLAG_STRICT $FLAG_IGNORE_ERRORS
-        echo 'data<<EOF' >> $GITHUB_OUTPUT
-        cat /tmp/changelog.json | tee /dev/stderr >> $GITHUB_OUTPUT
-        echo 'EOF' >> $GITHUB_OUTPUT
+        args=()
+        if [[ -n "$INPUT_CONFIG" ]]; then args+=(-c "$INPUT_CONFIG"); fi
+        if [[ -n "$INPUT_CHANGELOG" ]]; then args+=(-i "$INPUT_CHANGELOG"); fi
+        if [[ -n "$FLAG_STRICT" ]]; then args+=("$FLAG_STRICT"); fi
+        if [[ -n "$FLAG_IGNORE_ERRORS" ]]; then args+=("$FLAG_IGNORE_ERRORS"); fi
+        clk find --color=true --json -o /tmp/changelog.json "${args[@]}" -- "$INPUT_VERSION"
+        echo 'data<<EOF' >> "$GITHUB_OUTPUT"
+        cat /tmp/changelog.json | tee /dev/stderr >> "$GITHUB_OUTPUT"
+        echo 'EOF' >> "$GITHUB_OUTPUT"
       env:
-        FLAG_CONFIG: ${{ inputs.config != '' && format('-c {0}', inputs.config) || '' }}
-        FLAG_CHANGELOG: ${{ inputs.changelog != '' && format('-i {0}', inputs.changelog) || '' }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_CHANGELOG: ${{ inputs.changelog }}
         FLAG_STRICT: ${{ fromJSON(inputs.strict) && '--strict' || '' }}
         FLAG_IGNORE_ERRORS: ${{ fromJSON(inputs.ignore-errors) && '--ignore-errors' || '' }}

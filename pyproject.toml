@@ -56,7 +56,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "pytest-regressions==2.11.0",
-    "ruff==0.17.4",
+    "ruff==0.17.5",
     "sybil==10.1.0",
     "tox==4.67.15",
     "tox-uv==1.37.9",
@@ -64,7 +64,7 @@ dev = [
     { include-group = "type" },
 ]
 # tox's type-runtime env: ty with the runtime deps alone.
-type = ["ty==0.0.99"]
+type = ["ty==0.0.104"]
 # Also installed by Read the Docs.
 doc = [
     "furo==2025.12.19",
